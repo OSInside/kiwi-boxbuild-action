@@ -32,14 +32,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: OSInside/kiwi-boxbuild-action@v1
         with:
           description: image
           box: tumbleweed
           profile: Virtual
           box-memory: 6G
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: image
           path: kiwi-result
