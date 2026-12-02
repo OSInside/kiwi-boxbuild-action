@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: Check the shell code of the action
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run shellcheck on the run steps
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/steps"
+          python3 - "${RUNNER_TEMP}/steps" <<'EOF'
+          import sys, yaml
+          with open('action.yml') as action:
+              steps = yaml.safe_load(action)['runs']['steps']
+          for index, step in enumerate(steps):
+              if 'run' in step:
+                  with open(f'{sys.argv[1]}/step-{index}.sh', 'w') as script:
+                      script.write('#!/bin/bash\n' + step['run'])
+          EOF
+          shellcheck "${RUNNER_TEMP}"/steps/*.sh
+
+  build:
+    name: Build a test image
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout the KIWI build tests
+        uses: actions/checkout@v4
+        with:
+          repository: OSInside/kiwi
+          path: kiwi
+          sparse-checkout: build-tests/x86/leap/test-image-disk-simple
+      - name: Build image
+        id: build
+        uses: ./
+        with:
+          description: kiwi/build-tests/x86/leap/test-image-disk-simple
+          box: tumbleweed
+          box-memory: 2G
+          build-options: >-
+            --ignore-repos
+            --add-repo https://download.opensuse.org/distribution/leap/16.0/repo/oss
+      - name: Check the build results
+        env:
+          TARGET_DIR: ${{ steps.build.outputs.target-dir }}
+        run: |
+          set -euo pipefail
+          test "${TARGET_DIR}" = "${GITHUB_WORKSPACE}/kiwi-result"
+          ls "${TARGET_DIR}"/*.vmdk
+      - name: Upload build results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kiwi-boxbuild-result
+          path: kiwi-result
+          if-no-files-found: ignore

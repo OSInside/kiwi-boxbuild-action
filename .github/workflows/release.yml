@@ -1,0 +1,41 @@
+name: Release
+
+# Move the major version tag, e.g v1, to a published release
+# vMAJOR.MINOR.PATCH, such that users of the major version get
+# the compatible releases
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: write
+
+jobs:
+  major-tag:
+    name: Move the major version tag
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - name: Move the major version tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          set -euo pipefail
+          if ! [[ "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Invalid release tag ${RELEASE_TAG}, expected vMAJOR.MINOR.PATCH"
+              exit 1
+          fi
+          if [ "${PRERELEASE}" = "true" ]; then
+              echo "Pre-release ${RELEASE_TAG}, the major version tag is not moved"
+              exit 0
+          fi
+          major_tag="${RELEASE_TAG%%.*}"
+          git tag --force "${major_tag}" HEAD
+          git push --force origin "refs/tags/${major_tag}"
+          echo "Released ${RELEASE_TAG} as ${major_tag}"
