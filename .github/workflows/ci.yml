@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   shellcheck:
-    name: Check the shell code of the action
+    name: ShellCheck Action Code
     runs-on: ubuntu-latest
 
     steps:
@@ -33,7 +33,7 @@ jobs:
           shellcheck "${RUNNER_TEMP}"/steps/*.sh
 
   build:
-    name: Build a test image
+    name: Build Test Image
     runs-on: ubuntu-latest
 
     steps:
