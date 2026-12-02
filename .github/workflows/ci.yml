@@ -63,7 +63,7 @@ jobs:
           ls "${TARGET_DIR}"/*.vmdk
       - name: Upload build results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kiwi-boxbuild-result
           path: kiwi-result
