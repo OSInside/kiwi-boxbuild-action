@@ -93,7 +93,7 @@ runs:
 
     - name: Cache box files
       if: inputs.cache-boxes == 'true'
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ~/.kiwi_boxes
         key: ${{ steps.cache-key.outputs.key }}
