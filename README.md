@@ -36,7 +36,6 @@ jobs:
       - uses: OSInside/kiwi-boxbuild-action@v1
         with:
           description: image
-          box: tumbleweed
           profile: Virtual
           box-memory: 6G
       - uses: actions/upload-artifact@v7
@@ -51,13 +50,13 @@ jobs:
 |-------|-------------|---------|
 | `description` | Path to the KIWI image description directory, required | |
 | `target-dir` | Directory for the build results | `kiwi-result` |
-| `box` | Name of the box to build in, see `kiwi-ng system boxbuild --list-boxes` | `tumbleweed` |
+| `box` | Name of the box to build in, see `kiwi-ng system boxbuild --list-boxes` | `universal` |
 | `profile` | Comma separated list of image description profiles, passed as `--profile` | |
 | `type` | Image type to build, passed as `--type` | |
 | `box-memory` | Memory of the box, e.g `6G`. The default of the box, 8G, exceeds the memory of some runners | |
 | `box-smp-cpus` | Number of CPUs of the box | |
 | `boxbuild-options` | Further options for `kiwi-ng system boxbuild`, e.g `--kiwi-git https://github.com/OSInside/kiwi/tree/main` to build with KIWI from a git branch | |
-| `build-options` | Further options for the `kiwi-ng system build` command in the box, e.g `--set-repo https://download.opensuse.org/tumbleweed/repo/oss` | |
+| `build-options` | Further options for the `kiwi-ng system build` command in the box, e.g `--set-repo https://mirrors.fedoraproject.org/metalink?repo=rawhide&arch=x86_64,,,,,,,,,,metalink` | |
 | `runtime-container` | Runtime container providing `kiwi-ng` and the boxbuild tools | `registry.opensuse.org/virtualization/appliances/selfcontained/runtime/images/boxbuild:latest` |
 | `cache-boxes` | Keep the downloaded box files in the GitHub actions cache. The cache is renewed weekly, KIWI checks the box for updates in any case | `true` |
 

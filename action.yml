@@ -18,7 +18,7 @@ inputs:
     description: >
       Name of the box to build in, see kiwi-ng system boxbuild
       --list-boxes. The box must be provided for the runner architecture
-    default: tumbleweed
+    default: universal
   profile:
     description: Comma separated list of image description profiles
     default: ''
@@ -41,7 +41,7 @@ inputs:
   build-options:
     description: >
       Further options for the kiwi-ng system build command in the
-      box, e.g --set-repo https://download.opensuse.org/tumbleweed/repo/oss
+      box, e.g --set-repo https://mirrors.fedoraproject.org/metalink?repo=rawhide&arch=x86_64,,,,,,,,,,metalink
     default: ''
   runtime-container:
     description: Runtime container providing kiwi-ng and the boxbuild tools
