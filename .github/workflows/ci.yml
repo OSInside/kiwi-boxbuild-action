@@ -43,24 +43,24 @@ jobs:
         with:
           repository: OSInside/kiwi
           path: kiwi
-          sparse-checkout: build-tests/x86/leap/test-image-disk-simple
+          sparse-checkout: build-tests/x86/fedora/test-image-live-disk
       - name: Build image
         id: build
         uses: ./
         with:
-          description: kiwi/build-tests/x86/leap/test-image-disk-simple
-          box: tumbleweed
+          description: kiwi/build-tests/x86/fedora/test-image-live-disk
+          profile: Virtual
           box-memory: 2G
           build-options: >-
             --ignore-repos
-            --add-repo https://download.opensuse.org/distribution/leap/16.0/repo/oss
+            --add-repo https://mirrors.fedoraproject.org/metalink?repo=fedora-39&arch=x86_64,,,,,,,,,,metalink
       - name: Check the build results
         env:
           TARGET_DIR: ${{ steps.build.outputs.target-dir }}
         run: |
           set -euo pipefail
           test "${TARGET_DIR}" = "${GITHUB_WORKSPACE}/kiwi-result"
-          ls "${TARGET_DIR}"/*.vmdk
+          ls "${TARGET_DIR}"/*.qcow2
       - name: Upload build results
         if: always()
         uses: actions/upload-artifact@v7
